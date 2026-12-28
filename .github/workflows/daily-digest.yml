@@ -1,0 +1,55 @@
+name: Publish robotics arXiv digest
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/daily-digest.yml'
+      - 'requirements.txt'
+      - 'src/**'
+      - 'tests/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-arxiv-digest
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build today's digest
+        run: python src/arxiv_digest.py
+
+      - name: Commit the report archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ docs/
+          if git diff --cached --quiet; then
+            echo "No report changes to publish."
+            exit 0
+          fi
+          git commit -m "Publish robotics arXiv digest for $(date -u +%F)"
+          git push origin HEAD:main
