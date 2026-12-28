@@ -19,7 +19,7 @@ New papers across robotics, embodied AI, manipulation, planning, perception, aut
 
 ## Today’s digest
 
-The scheduled workflow refreshes these links each day. Dated Markdown, JSON, and PDF editions are kept in [`reports/`](reports/).
+The scheduled workflow refreshes these links each day. The repository keeps the latest ten dated Markdown, JSON, and PDF editions in [`reports/`](reports/), plus the current `latest` files.
 
 | Edition | Link |
 | --- | --- |
@@ -48,7 +48,7 @@ Topic labels are generated from transparent keyword rules. They are a discovery 
 
 ## How the daily update works
 
-GitHub Actions runs every day at **06:17 UTC**. It queries the public arXiv Atom API, looks back four days to tolerate delayed runs, and uses a committed arXiv-ID index to avoid listing the same submission twice. A dated report and the `latest` files are then regenerated and committed to `main` by `github-actions[bot]`.
+GitHub Actions runs every day at **06:17 UTC**. It queries the public arXiv Atom API, looks back four days to tolerate delayed runs, and uses a committed arXiv-ID index to avoid listing the same submission twice. A dated report and the `latest` files are then regenerated and committed to `main` by `github-actions[bot]`. The visible dated archive keeps ten editions. Git itself retains files referenced by earlier commits.
 
 The workflow can also be started manually from **Actions → Publish robotics arXiv digest → Run workflow**. Your computer does not need to be online.
 

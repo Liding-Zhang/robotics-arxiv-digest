@@ -81,6 +81,19 @@ class ParseFeedTests(unittest.TestCase):
 
 
 class ReportOutputTests(unittest.TestCase):
+    def test_dated_archive_retains_only_ten_reports(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for day in range(1, 13):
+                (directory / f"2026-12-{day:02d}.pdf").write_bytes(b"pdf")
+
+            arxiv_digest.prune_dated_reports(directory, (".pdf",))
+
+            remaining = sorted(path.name for path in directory.glob("*.pdf"))
+            self.assertEqual(len(remaining), 10)
+            self.assertEqual(remaining[0], "2026-12-03.pdf")
+            self.assertEqual(remaining[-1], "2026-12-12.pdf")
+
     def test_publish_creates_markdown_json_pdf_and_html(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

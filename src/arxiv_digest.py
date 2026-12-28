@@ -40,6 +40,7 @@ API_URL = "https://export.arxiv.org/api/query"
 USER_AGENT = "ws-arxiv-robotics-digest/1.0 (public research digest)"
 MAX_RESULTS = 500
 LOOKBACK_DAYS = 4
+ARCHIVE_LIMIT = 10
 
 CATEGORY_QUERY = " OR ".join(
     ["cat:cs.RO", "cat:eess.SY", "cat:cs.AI", "cat:cs.CV", "cat:cs.LG"]
@@ -386,6 +387,17 @@ body{{margin:0;background:#f5f7fb;color:#172b4d;font:15px/1.6 Inter,-apple-syste
     (site / "reports" / "archive" / "index.html").write_text(page, encoding="utf-8")
 
 
+def prune_dated_reports(directory: Path, suffixes: tuple[str, ...]) -> None:
+    """Keep only the newest dated report files in the current working tree."""
+    for suffix in suffixes:
+        dated_files = sorted(
+            directory.glob(f"[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]{suffix}"),
+            reverse=True,
+        )
+        for path in dated_files[ARCHIVE_LIMIT:]:
+            path.unlink()
+
+
 def publish(papers: list[Paper], now: datetime | None = None) -> tuple[Path, Path, Path]:
     now = now or datetime.now(timezone.utc)
     day = now.date()
@@ -412,6 +424,8 @@ def publish(papers: list[Paper], now: datetime | None = None) -> tuple[Path, Pat
     archive_dir = DOCS / "reports" / "archive"
     archive_dir.mkdir(parents=True, exist_ok=True)
     make_pdf(archive_dir / f"{today}.pdf", day, papers)
+    prune_dated_reports(REPORTS, (".json", ".md", ".pdf"))
+    prune_dated_reports(archive_dir, (".pdf",))
     build_archive(DOCS)
     return archive_json, archive_md, archive_pdf
 
