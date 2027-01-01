@@ -51,5 +51,6 @@ jobs:
             echo "No report changes to publish."
             exit 0
           fi
-          git commit -m "Publish robotics arXiv digest for $(date -u +%F)"
+          git commit --author="Liding Zhang <118539052+Liding-Zhang@users.noreply.github.com>" \
+            -m "Publish robotics arXiv digest for $(date -u +%F)"
           git push origin HEAD:main
